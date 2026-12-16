@@ -1,0 +1,9 @@
+{
+  "name": "@nanoa1/heat",
+  "version": "3.5.0",
+  "exports": {
+    ".": "./index.js",
+    "./blade": "./runtime/heat-blade.js",
+    "./server": "./runtime/heat-server.js"
+  }
+}
