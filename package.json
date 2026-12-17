@@ -1,6 +1,6 @@
 {
-  "name": "heat",
-  "version": "3.5.0",
+  "name": "@veaheat/heat",
+  "version": "3.5.1",
   "description": "Universal Rust Web & Mobile Runtime with Oxc, Blade Router, and Turbo Datacenter Bridge",
   "type": "module",
   "main": "./index.js",
@@ -14,7 +14,17 @@
   "bin": {
     "heat": "./bin/heat.js"
   },
-  "keywords": ["heat", "rust", "oxc", "blade", "turbo", "framework"],
+  "keywords": [
+    "heat",
+    "rust",
+    "oxc",
+    "blade",
+    "turbo",
+    "framework"
+  ],
   "author": "nanoA1",
-  "license": "MIT"
+  "license": "MIT",
+  "dependencies": {
+    "@veaheat/heat": "^3.5.0"
+  }
 }

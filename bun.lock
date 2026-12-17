@@ -1,0 +1,15 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "name": "@veaheat/heat",
+      "dependencies": {
+        "@veaheat/heat": "^3.5.0",
+      },
+    },
+  },
+  "packages": {
+    "@veaheat/heat": ["@veaheat/heat@3.5.0", "", { "bin": { "heat": "bin/heat.js" } }, "sha512-gbNzA+pMO7YmZ+nOqGriPhD1kBHqX4XY+lzsXpjlJn0eCkG8bkf+/rv3NFQeZYQ2FX7mfJZp0Rw2uTzJAny0fA=="],
+  }
+}

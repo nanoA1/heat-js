@@ -1,4 +1,4 @@
-﻿import { createEffect } from '/@heat/std.js';
+import { createEffect } from './heat-std.js';
 
 export function h(tag, props, ...children) {
   if (typeof tag === 'function') {

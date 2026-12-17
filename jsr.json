@@ -1,6 +1,7 @@
 {
   "name": "@nanoa1/heat",
-  "version": "3.5.0",
+  "version": "3.5.1",
+  "license": "MIT",
   "exports": {
     ".": "./index.js",
     "./blade": "./runtime/heat-blade.js",
