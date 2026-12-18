@@ -1,10 +1,13 @@
 {
   "name": "@nanoa1/heat",
-  "version": "3.5.1",
+  "version": "3.5.2",
   "license": "MIT",
   "exports": {
     ".": "./index.js",
     "./blade": "./runtime/heat-blade.js",
     "./server": "./runtime/heat-server.js"
+  },
+  "publish": {
+    "exclude": ["node_modules", "bun.lock", "yarn.lock"]
   }
 }
