@@ -1,13 +1,13 @@
 {
-  "name": "@nanoa1/heat",
-  "version": "3.5.2",
-  "license": "MIT",
-  "exports": {
-    ".": "./index.js",
-    "./blade": "./runtime/heat-blade.js",
-    "./server": "./runtime/heat-server.js"
-  },
-  "publish": {
-    "exclude": ["node_modules", "bun.lock", "yarn.lock"]
-  }
+"name": "@nanoa1/heat",
+"version": "3.5.3",
+"license": "MIT",
+"exports": {
+".": "./index.ts",
+"./blade": "./runtime/heat-blade.ts",
+"./server": "./runtime/heat-server.ts"
+},
+"publish": {
+"exclude": ["node_modules", "bun.lock", "yarn.lock", "*.js"]
+}
 }
