@@ -129,12 +129,11 @@ export function createBlade(): BladeApp {
         if (err) { res.status(500).json({ error: err.message || String(err) }); return; }
         const fn = chain[index++];
         if (!fn) { if (!rawRes.headersSent) res.status(404).json({ error: `Blade: Cannot ${req.method} ${url.pathname}` }); return; }
-Use code with caution.
-try { await fn(req, res, next); } catch (e) { res.status(500).json({ error: (e as Error).message || "Blade Internal Error" }); }
-};
-await next();
-return rawRes.headersSent;
-},
-};
-return app;
+        try { await fn(req, res, next); } catch (e) { res.status(500).json({ error: (e as Error).message || "Blade Internal Error" }); }
+      };
+      await next();
+      return rawRes.headersSent;
+    },
+  };
+  return app;
 }
