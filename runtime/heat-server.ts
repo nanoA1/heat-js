@@ -7,7 +7,7 @@ import http from "node:http";
 import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
-import type { BladeApp } from "./heat-blade.ts";
+import type { BladeApp, RawHttpRequest, RawHttpResponse } from "./heat-blade.ts";
 
 export { createBlade } from "./heat-blade.ts";
 
@@ -47,11 +47,11 @@ export function scanPages(pagesDir: string = path.join(process.cwd(), "app/pages
 }
 
 /** Starts the Heat full-stack HTTP server on the specified port with an optional Blade router. */
-export function startHeatServer(port = 4000, bladeApp?: BladeApp): http.Server {
+export function startHeatServer(port = 4000, bladeApp?: BladeApp): unknown {
   const env = loadEnv();
   const pages = scanPages();
 
-  const server = http.createServer(async (req, res) => {
+  const server = http.createServer(async (req: RawHttpRequest, res: RawHttpResponse) => {
     res.setHeader("Access-Control-Allow-Origin", "*");
     res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization,x-heat-key");

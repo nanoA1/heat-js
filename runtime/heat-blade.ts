@@ -3,11 +3,25 @@
  * Express-style HTTP router, middleware pipeline, authentication guard, and JSON schema validator for Heat.
  */
 
-import type { IncomingMessage, ServerResponse } from "node:http";
 import { Buffer } from "node:buffer";
 
+/** Minimal Node-compatible incoming HTTP request interface. */
+export interface RawHttpRequest extends AsyncIterable<Uint8Array> {
+  url?: string;
+  method?: string;
+  headers: Record<string, string | string[] | undefined>;
+}
+
+/** Minimal Node-compatible outgoing HTTP response interface. */
+export interface RawHttpResponse {
+  headersSent: boolean;
+  setHeader: (name: string, value: string) => void;
+  writeHead: (statusCode: number, headers?: Record<string, string>) => void;
+  end: (chunk?: string) => void;
+}
+
 /** Extended HTTP request object passed to Blade route handlers. */
-export interface BladeRequest extends IncomingMessage {
+export interface BladeRequest extends RawHttpRequest {
   path: string;
   query: Record<string, string>;
   params: Record<string, string>;
@@ -15,7 +29,7 @@ export interface BladeRequest extends IncomingMessage {
 }
 
 /** Extended HTTP response object passed to Blade route handlers. */
-export interface BladeResponse extends ServerResponse {
+export interface BladeResponse extends RawHttpResponse {
   status: (code: number) => BladeResponse;
   json: (data: unknown) => void;
   send: (text: string) => void;
@@ -40,7 +54,7 @@ export interface BladeApp {
   put: (path: string, ...handlers: BladeHandler[]) => BladeApp;
   delete: (path: string, ...handlers: BladeHandler[]) => BladeApp;
   all: (path: string, ...handlers: BladeHandler[]) => BladeApp;
-  handle: (rawReq: IncomingMessage, rawRes: ServerResponse) => Promise<boolean>;
+  handle: (rawReq: RawHttpRequest, rawRes: RawHttpResponse) => Promise<boolean>;
 }
 
 interface RouteEntry {
@@ -60,14 +74,14 @@ export function createBlade(): BladeApp {
     const regexStr = pattern
       .replace(/\/:([^/]+)/g, (_, key: string) => { paramNames.push(key); return "/([^/]+)"; })
       .replace(/\*/g, ".*");
-    routes.push({ method: method.toUpperCase(), regex: new RegExp(`^${regexStr}$`), paramNames, handlers });
+    routes.push({ method: method.toUpperCase(), regex: new RegExp("^" + regexStr + "$"), paramNames, handlers });
   };
 
   const app: BladeApp = {
     use(fn: BladeHandler): BladeApp { middlewares.push(fn); return app; },
     auth(expectedToken?: string): BladeHandler {
       return (req: BladeRequest, res: BladeResponse, next: (err?: Error) => Promise<void>): void => {
-        const authHeader = req.headers["authorization"] || "";
+        const authHeader = String(req.headers["authorization"] || "");
         const heatKey = String(req.headers["x-heat-key"] || "");
         const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7) : heatKey;
         const required = expectedToken || "heat-dev-secret";
@@ -90,8 +104,9 @@ export function createBlade(): BladeApp {
     put: (path: string, ...h: BladeHandler[]): BladeApp => { addRoute("PUT", path, ...h); return app; },
     delete: (path: string, ...h: BladeHandler[]): BladeApp => { addRoute("DELETE", path, ...h); return app; },
     all: (path: string, ...h: BladeHandler[]): BladeApp => { addRoute("ALL", path, ...h); return app; },
-    async handle(rawReq: IncomingMessage, rawRes: ServerResponse): Promise<boolean> {
-      const url = new URL(rawReq.url || "/", `http://${rawReq.headers.host || "localhost"}`);
+    async handle(rawReq: RawHttpRequest, rawRes: RawHttpResponse): Promise<boolean> {
+      const host = String(rawReq.headers.host || "localhost");
+      const url = new URL(rawReq.url || "/", "http://" + host);
       let statusCode = 200;
       let parsedBody: unknown = undefined;
 
@@ -102,7 +117,7 @@ export function createBlade(): BladeApp {
         async json<T = Record<string, unknown>>(): Promise<T> {
           if (parsedBody !== undefined) return parsedBody as T;
           const chunks: Uint8Array[] = [];
-          for await (const chunk of rawReq) chunks.push(chunk as Uint8Array);
+          for await (const chunk of rawReq) chunks.push(chunk);
           const raw = Buffer.concat(chunks).toString("utf8");
           parsedBody = raw ? JSON.parse(raw) : {};
           return parsedBody as T;
@@ -128,7 +143,7 @@ export function createBlade(): BladeApp {
       const next = async (err?: Error): Promise<void> => {
         if (err) { res.status(500).json({ error: err.message || String(err) }); return; }
         const fn = chain[index++];
-        if (!fn) { if (!rawRes.headersSent) res.status(404).json({ error: `Blade: Cannot ${req.method} ${url.pathname}` }); return; }
+        if (!fn) { if (!rawRes.headersSent) res.status(404).json({ error: "Blade: Cannot " + (req.method || "GET") + " " + url.pathname }); return; }
         try { await fn(req, res, next); } catch (e) { res.status(500).json({ error: (e as Error).message || "Blade Internal Error" }); }
       };
       await next();
