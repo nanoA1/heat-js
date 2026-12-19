@@ -1,6 +1,6 @@
 {
   "name": "@veaheat/heat",
-  "version": "3.5.1",
+  "version": "3.6.0",
   "description": "Universal Rust Web & Mobile Runtime with Oxc, Blade Router, and Turbo Datacenter Bridge",
   "type": "module",
   "main": "./index.js",
